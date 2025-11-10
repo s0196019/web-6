@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор стоимости услуги</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .calculator {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #34495e;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .radio-option:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .radio-option input {
+            margin-right: 10px;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            background-color: white;
+            transition: border-color 0.3s;
+        }
+        
+        select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+        
+        .checkbox-group:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .checkbox-group input {
+            margin-right: 10px;
+        }
+        
+        .result {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 25px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .result h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .price {
+            font-size: 32px;
+            font-weight: 700;
+            color: #27ae60;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h1>Калькулятор стоимости услуги</h1>
+        
+        <div class="form-group">
+            <label for="quantity">Количество:</label>
+            <input type="number" id="quantity" min="1" value="1">
+        </div>
+        
+        <div class="form-group">
+            <label>Тип услуги:</label>
+            <div class="radio-group">
+                <label class="radio-option">
+                    <input type="radio" name="serviceType" value="basic" checked>
+                    Базовая услуга
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="serviceType" value="standard">
+                    Стандартная услуга
+                </label>
+                <label class="radio-option">
+                    <input type="radio" name="serviceType" value="premium">
+                    Премиум услуга
+                </label>
+            </div>
+        </div>
+        
+        <div class="form-group hidden" id="optionsGroup">
+            <label for="options">Опции услуги:</label>
+            <select id="options">
+                <option value="option1">Опция 1</option>
+                <option value="option2">Опция 2</option>
+                <option value="option3">Опция 3</option>
+            </select>
+        </div>
+        
+        <div class="form-group hidden" id="propertyGroup">
+            <label class="checkbox-group">
+                <input type="checkbox" id="property">
+                Дополнительное свойство
+            </label>
+        </div>
+        
+        <div class="result">
+            <h3>Итоговая стоимость:</h3>
+            <div class="price" id="totalPrice">500 руб.</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Получаем элементы DOM
+            const quantityInput = document.getElementById('quantity');
+            const serviceTypeRadios = document.querySelectorAll('input[name="serviceType"]');
+            const optionsGroup = document.getElementById('optionsGroup');
+            const optionsSelect = document.getElementById('options');
+            const propertyGroup = document.getElementById('propertyGroup');
+            const propertyCheckbox = document.getElementById('property');
+            const totalPriceElement = document.getElementById('totalPrice');
+            
+            // Базовая стоимость для каждого типа услуги
+            const basePrices = {
+                basic: 500,
+                standard: 800,
+                premium: 1200
+            };
+            
+            // Модификаторы стоимости для опций
+            const optionModifiers = {
+                option1: 1.0,
+                option2: 1.2,
+                option3: 1.5
+            };
+            
+            // Модификатор стоимости для свойства
+            const propertyModifier = 1.3;
+            
+            // Функция для обновления интерфейса в зависимости от выбранного типа услуги
+            function updateInterface() {
+                const selectedServiceType = document.querySelector('input[name="serviceType"]:checked').value;
+                
+                // Скрываем все дополнительные элементы
+                optionsGroup.classList.add('hidden');
+                propertyGroup.classList.add('hidden');
+                
+                // Показываем нужные элементы в зависимости от типа услуги
+                if (selectedServiceType === 'standard') {
+                    optionsGroup.classList.remove('hidden');
+                    optionsGroup.classList.add('fade-in');
+                } else if (selectedServiceType === 'premium') {
+                    propertyGroup.classList.remove('hidden');
+                    propertyGroup.classList.add('fade-in');
+                }
+                
+                // Пересчитываем стоимость
+                calculateTotalPrice();
+            }
+            
+            // Функция для расчета общей стоимости
+            function calculateTotalPrice() {
+                const quantity = parseInt(quantityInput.value) || 1;
+                const selectedServiceType = document.querySelector('input[name="serviceType"]:checked').value;
+                
+                // Получаем базовую стоимость
+                let totalPrice = basePrices[selectedServiceType];
+                
+                // Применяем модификаторы в зависимости от типа услуги
+                if (selectedServiceType === 'standard') {
+                    const selectedOption = optionsSelect.value;
+                    totalPrice *= optionModifiers[selectedOption];
+                } else if (selectedServiceType === 'premium') {
+                    if (propertyCheckbox.checked) {
+                        totalPrice *= propertyModifier;
+                    }
+                }
+                
+                // Умножаем на количество
+                totalPrice *= quantity;
+                
+                // Обновляем отображение цены
+                totalPriceElement.textContent = `${Math.round(totalPrice)} руб.`;
+            }
+            
+            // Назначаем обработчики событий
+            quantityInput.addEventListener('input', calculateTotalPrice);
+            
+            serviceTypeRadios.forEach(radio => {
+                radio.addEventListener('change', updateInterface);
+            });
+            
+            optionsSelect.addEventListener('change', calculateTotalPrice);
+            propertyCheckbox.addEventListener('change', calculateTotalPrice);
+            
+            // Инициализация интерфейса
+            updateInterface();
+        });
+    </script>
+</body>
+</html>
